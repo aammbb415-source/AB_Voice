@@ -4,8 +4,9 @@ AB Voice is an offline-first Windows desktop voice typing application.
 
 ## Project goals
 
-- Speech recognition powered by TinyASR.
-- English-first application interface and documentation.
+- Offline speech recognition powered by TinyASR.
+- English-first application interface, logs, and documentation.
+- English and Persian speech recognition.
 - Modular monolith architecture with clear, simple layers.
 - Core engine and foundational behavior implemented and tested before the user interface.
 - Windows desktop support, with microphone selection, global hotkey activation, and text insertion into the active application planned for later milestones.
@@ -19,22 +20,24 @@ AB Voice is an offline-first Windows desktop voice typing application.
 4. Do not claim end-to-end microphone or global text-insertion support until tested on Windows.
 5. Add the graphical user interface only after the core is stable.
 
-## Planned structure
+## Architecture
 
-```text
-AB_Voice/
-├── crates/
-│   ├── ab_voice_core/
-│   ├── ab_voice_asr/
-│   └── ab_voice_platform/
-├── docs/
-├── tests/
-├── Cargo.toml
-└── README.md
-```
+- `ab_voice_core`: platform-independent types, configuration, errors, and contracts.
+- `ab_voice_asr`: TinyASR adapter and model loading.
+- `ab_voice_platform`: Windows microphone, hotkey, and text-insertion integrations.
+- Desktop UI: deferred until the core pipeline is stable.
 
-The structure is provisional and will be refined after inspecting the upstream TinyASR API and its Windows build requirements.
+## TinyASR models
+
+The current TinyASR integration expects:
+
+- An uncompressed `.tzf` recognizer model.
+- An uncompressed `silero_vad.onnx` file.
+
+The upstream repository provides an English/Persian model pack named `en-fa.tzf.gz` and a compressed VAD asset named `silero_vad.onnx.gz`. Extract both archives before loading them with `ab_voice_asr::load_models`. Model assets are not committed to this repository.
+
+Upstream: https://github.com/dkaraush/tinyasr
 
 ## Status
 
-Early project setup. No working speech-recognition pipeline is implemented yet.
+The Rust workspace and streaming TinyASR adapter are in place. Model loading requires local model assets. Microphone capture, global hotkeys, active-window text insertion, and the graphical interface are not implemented yet.
