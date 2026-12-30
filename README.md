@@ -22,22 +22,33 @@ AB Voice is an offline-first Windows desktop voice typing application.
 
 ## Architecture
 
-- `ab_voice_core`: platform-independent types, configuration, errors, and contracts.
-- `ab_voice_asr`: TinyASR adapter and model loading.
-- `ab_voice_platform`: Windows microphone, hotkey, and text-insertion integrations.
+- ab_voice_core: platform-independent types, configuration, errors, and contracts.
+- ab_voice_asr: TinyASR adapter and model loading.
+- ab_voice_platform: Windows microphone, hotkey, and text-insertion integrations.
 - Desktop UI: deferred until the core pipeline is stable.
 
-## TinyASR models
+## TinyASR model setup
 
-The current TinyASR integration expects:
+The application uses the TinyASR English/Persian model pack and the shared Silero VAD model. Model binaries are downloaded locally and are intentionally excluded from Git.
 
-- An uncompressed `.tzf` recognizer model.
-- An uncompressed `silero_vad.onnx` file.
+From the repository root, run this in Windows PowerShell:
 
-The upstream repository provides an English/Persian model pack named `en-fa.tzf.gz` and a compressed VAD asset named `silero_vad.onnx.gz`. Extract both archives before loading them with `ab_voice_asr::load_models`. Model assets are not committed to this repository.
+    .\scripts\download-models.ps1
 
-Upstream: https://github.com/dkaraush/tinyasr
+The script downloads and extracts these files into the models directory:
+
+- models\en-fa.tzf
+- models\silero_vad.onnx
+
+Run it again to reuse existing files. To download them again, use:
+
+    .\scripts\download-models.ps1 -Force
+
+The Rust adapter currently expects the extracted, uncompressed files. Pass their paths to ab_voice_asr::load_models.
+
+Model source: https://huggingface.co/TelegramMessenger/TinyASR
+Engine source: https://github.com/dkaraush/tinyasr
 
 ## Status
 
-The Rust workspace and streaming TinyASR adapter are in place. Model loading requires local model assets. Microphone capture, global hotkeys, active-window text insertion, and the graphical interface are not implemented yet.
+The Rust workspace and streaming TinyASR adapter are in place. A Windows model setup script is available. A GitHub Actions validation run is still queued, so the Rust integration is not marked as verified. Microphone capture, global hotkeys, active-window text insertion, and the graphical interface are not implemented yet.
