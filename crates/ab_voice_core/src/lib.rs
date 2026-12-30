@@ -1,11 +1,11 @@
 //! Platform-independent domain types and contracts for AB Voice.
 
-/// Audio format expected by the initial TinyASR integration.
+/// Audio format expected by the TinyASR integration.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct AudioFormat {
-    /// Samples per second. TinyASR integration is expected to use 16 kHz.
+    /// Samples per second.
     pub sample_rate_hz: u32,
-    /// Number of interleaved channels. The initial pipeline uses mono audio.
+    /// Number of interleaved channels.
     pub channels: u16,
 }
 
@@ -23,11 +23,24 @@ pub enum RecognitionLanguage {
     Persian,
 }
 
+impl RecognitionLanguage {
+    pub const fn tinyasr_code(self) -> &'static str {
+        match self {
+            Self::English => "en",
+            Self::Persian => "fa",
+        }
+    }
+}
+
 /// Runtime options for a recognition session.
 #[derive(Debug, Clone, PartialEq)]
 pub struct RecognitionConfig {
     pub language: RecognitionLanguage,
     pub audio_format: AudioFormat,
+    /// Beam width for full-context decoding. 1 is fastest; larger values may improve accuracy.
+    pub beam_size: usize,
+    /// Prefer lower CPU usage during live recognition.
+    pub low_cpu: bool,
 }
 
 impl Default for RecognitionConfig {
@@ -35,6 +48,8 @@ impl Default for RecognitionConfig {
         Self {
             language: RecognitionLanguage::English,
             audio_format: AudioFormat::ASR_INPUT,
+            beam_size: 2,
+            low_cpu: true,
         }
     }
 }
@@ -85,11 +100,19 @@ mod tests {
     use super::*;
 
     #[test]
-    fn default_config_uses_english_and_asr_audio_format() {
+    fn default_config_uses_english_and_low_cpu_settings() {
         let config = RecognitionConfig::default();
 
         assert_eq!(config.language, RecognitionLanguage::English);
         assert_eq!(config.audio_format, AudioFormat::ASR_INPUT);
+        assert_eq!(config.beam_size, 2);
+        assert!(config.low_cpu);
+    }
+
+    #[test]
+    fn language_codes_match_tinyasr_model_codes() {
+        assert_eq!(RecognitionLanguage::English.tinyasr_code(), "en");
+        assert_eq!(RecognitionLanguage::Persian.tinyasr_code(), "fa");
     }
 
     #[test]
