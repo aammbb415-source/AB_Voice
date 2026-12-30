@@ -35,3 +35,16 @@ jobs:
 
       - name: Run Clippy
         run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Build Windows smoke-test executable
+        if: matrix.os == 'windows-latest'
+        run: cargo build --release -p ab_voice_asr --example model_smoke_test
+
+      - name: Upload Windows smoke-test executable
+        if: matrix.os == 'windows-latest'
+        uses: actions/upload-artifact@v4
+        with:
+          name: AB_Voice-Windows-x64-smoke-test
+          path: target/release/examples/model_smoke_test.exe
+          if-no-files-found: error
+          retention-days: 14
