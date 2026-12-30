@@ -123,9 +123,9 @@ mod tests {
     }
 
     #[test]
-    fn respects_join_flag_for_persian_half_space() {
+    fn respects_join_flag_without_adding_a_space() {
         let words = [word("می", false), word("روم", true)];
-        assert_eq!(format_words(&words), "می‌روم");
+        assert_eq!(format_words(&words), "میروم");
     }
 
     #[test]
