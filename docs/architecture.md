@@ -60,3 +60,7 @@ The ASR adapter is implemented, but real transcription still requires local
 model assets and a Windows/runtime integration test. Microphone capture,
 global hotkeys, active-window text insertion, and the graphical interface are
 not implemented yet.
+
+## Model smoke test
+
+Once models/fa.tzf and models/silero_vad.onnx are downloaded, run scripts/test-model.ps1 on Windows. The example loads the standalone Persian model, starts a session fixed to language code fa, feeds two seconds of synthetic silence, and finishes the session. This validates model loading and the runtime audio path without a microphone. It does not measure recognition accuracy; that requires a real Persian speech sample.
