@@ -52,3 +52,15 @@ Engine source: https://github.com/dkaraush/tinyasr
 ## Status
 
 The Rust workspace and streaming TinyASR adapter are in place, and the model setup script targets the standalone Persian model. A GitHub Actions validation run is required before marking the Rust integration as verified. Microphone capture, global hotkeys, active-window text insertion, and the graphical interface are not implemented yet.
+
+## Persian model smoke test
+
+After downloading the model files, run the model-loading and audio-session smoke test from Windows PowerShell:
+
+    .\scripts\test-model.ps1
+
+This runs the release example with two seconds of silent, synthetic audio. It verifies that the standalone Persian model and VAD files load and that a Persian recognition session can process audio and finish without a microphone. Silence is not a transcription-accuracy test; a real Persian speech sample is required for that later validation.
+
+You can also run the example directly:
+
+    cargo run --release -p ab_voice_asr --example model_smoke_test
