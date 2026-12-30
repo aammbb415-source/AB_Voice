@@ -64,3 +64,13 @@ This runs the release example with two seconds of silent, synthetic audio. It ve
 You can also run the example directly:
 
     cargo run --release -p ab_voice_asr --example model_smoke_test
+
+## Transcribe a Persian WAV file
+
+A real-speech test is available after the model files have been downloaded. The input must be a WAV file containing **16 kHz, mono, 16-bit PCM** audio.
+
+From the repository root, run:
+
+    cargo run --release -p ab_voice_asr --example transcribe_wav -- models/fa.tzf models/silero_vad.onnx path/to/persian-audio.wav
+
+The example prints committed Persian transcription text. It does not record from a microphone or resample audio. Audio in another format must be converted to the required WAV format first.
