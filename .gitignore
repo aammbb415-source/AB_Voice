@@ -1,0 +1,8 @@
+# Downloaded TinyASR model assets (keep binary models out of Git).
+/models/*.tzf
+/models/*.onnx
+/models/*.download
+/models/*.extracting
+
+# Rust build output.
+/target/
