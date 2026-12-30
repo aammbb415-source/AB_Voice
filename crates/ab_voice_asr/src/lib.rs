@@ -107,9 +107,12 @@ impl SpeechRecognizer for TinyAsrRecognizer<'_> {
             .as_mut()
             .ok_or(RecognitionError::SessionNotStarted)?;
 
-        if samples.iter().any(|sample| !sample.is_finite()) {
+        if samples
+            .iter()
+            .any(|sample| !sample.is_finite() || !(-1.0..=1.0).contains(sample))
+        {
             return Err(RecognitionError::AudioProcessing(
-                "Audio contains a non-finite sample.".to_owned(),
+                "PCM samples must be finite and normalized to [-1.0, 1.0].".to_owned(),
             ));
         }
 
@@ -181,15 +184,5 @@ mod tests {
     fn preserves_explicit_line_breaks() {
         let words = [word("First", false), word("\n", true), word("Second", true)];
         assert_eq!(format_words(&words), "First\nSecond");
-    }
-
-    #[test]
-    fn rejects_audio_before_start() {
-        // The session lifecycle is guarded by the trait implementation.
-        // A loaded model fixture is required for start() and is exercised in integration tests.
-        assert!(matches!(
-            RecognitionError::SessionNotStarted,
-            RecognitionError::SessionNotStarted
-        ));
     }
 }
