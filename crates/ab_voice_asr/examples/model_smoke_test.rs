@@ -4,21 +4,36 @@
 //! cargo run --release -p ab_voice_asr --example model_smoke_test
 
 use std::error::Error;
+use std::io;
 use std::path::PathBuf;
 
-use ab_voice_asr::{TinyAsrRecognizer, load_models};
 use ab_voice_core::{RecognitionConfig, SpeechRecognizer};
+use ab_voice_asr::{load_models, TinyAsrRecognizer};
 
 fn main() -> Result<(), Box<dyn Error>> {
     let mut args = std::env::args_os().skip(1);
-    let asr_path = args.next().map(PathBuf::from).unwrap_or_else(|| PathBuf::from("models/fa.tzf"));
-    let vad_path = args.next().map(PathBuf::from).unwrap_or_else(|| PathBuf::from("models/silero_vad.onnx"));
+    let asr_path = args
+        .next()
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("models/fa.tzf"));
+    let vad_path = args
+        .next()
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("models/silero_vad.onnx"));
 
     if !asr_path.is_file() {
-        return Err(format!("Persian ASR model not found: {}", asr_path.display()).into());
+        return Err(io::Error::new(
+            io::ErrorKind::NotFound,
+            format!("Persian ASR model not found: {}", asr_path.display()),
+        )
+        .into());
     }
     if !vad_path.is_file() {
-        return Err(format!("Silero VAD model not found: {}", vad_path.display()).into());
+        return Err(io::Error::new(
+            io::ErrorKind::NotFound,
+            format!("Silero VAD model not found: {}", vad_path.display()),
+        )
+        .into());
     }
 
     println!("Loading Persian TinyASR model...");
