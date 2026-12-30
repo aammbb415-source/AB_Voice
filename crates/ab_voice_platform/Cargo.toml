@@ -1,0 +1,12 @@
+[package]
+name = "ab_voice_platform"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+ab_voice_core = { path = "../ab_voice_core" }
+
+[lints]
+workspace = true
